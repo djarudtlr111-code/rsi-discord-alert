@@ -2,10 +2,8 @@ name: Dividend Ex-Date Alert
 
 on:
   schedule:
-    # 한국시간(KST) 08:30, 21:30, 23:40 하루 3회 확인 (UTC 23:30, 12:30, 14:40)
-    - cron: '30 23 * * *'
-    - cron: '30 12 * * *'
-    - cron: '40 14 * * *'
+    # 한국시간(KST) 매일 오전 06:00 하루 1회 확인 (UTC 21:00)
+    - cron: '0 21 * * *'
   workflow_dispatch:
 
 concurrency:
