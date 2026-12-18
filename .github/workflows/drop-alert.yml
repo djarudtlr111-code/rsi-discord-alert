@@ -1,0 +1,39 @@
+name: Daily Drop Discord Alert
+
+on:
+  schedule:
+    # 5분마다 확인 (UTC 기준 cron)
+    - cron: '*/5 * * * *'
+  workflow_dispatch:
+
+concurrency:
+  group: drop-discord-alert
+  cancel-in-progress: false
+
+jobs:
+  drop-check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Restore drop state
+        uses: actions/cache/restore@v4
+        with:
+          path: state
+          key: drop-state-${{ github.run_id }}
+          restore-keys: |
+            drop-state-
+
+      - name: Check daily drop and notify Discord
+        env:
+          DISCORD_WEBHOOK_URL: ${{ secrets.DISCORD_WEBHOOK_URL }}
+        run: python3 drop_check.py
+
+      - name: Save drop state
+        if: ${{ always() }}
+        uses: actions/cache/save@v4
+        with:
+          path: state
+          key: drop-state-${{ github.run_id }}
