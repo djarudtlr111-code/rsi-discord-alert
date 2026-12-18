@@ -1,0 +1,41 @@
+name: Dividend Ex-Date Alert
+
+on:
+  schedule:
+    # 한국시간(KST) 08:30, 21:30, 23:40 하루 3회 확인 (UTC 23:30, 12:30, 14:40)
+    - cron: '30 23 * * *'
+    - cron: '30 12 * * *'
+    - cron: '40 14 * * *'
+  workflow_dispatch:
+
+concurrency:
+  group: dividend-discord-alert
+  cancel-in-progress: false
+
+jobs:
+  dividend-check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Restore dividend state
+        uses: actions/cache/restore@v4
+        with:
+          path: state
+          key: div-state-${{ github.run_id }}
+          restore-keys: |
+            div-state-
+
+      - name: Check ex-dividend date and notify Discord
+        env:
+          DISCORD_WEBHOOK_URL: ${{ secrets.DISCORD_WEBHOOK_URL }}
+        run: python3 dividend_check.py
+
+      - name: Save dividend state
+        if: ${{ always() }}
+        uses: actions/cache/save@v4
+        with:
+          path: state
+          key: div-state-${{ github.run_id }}
