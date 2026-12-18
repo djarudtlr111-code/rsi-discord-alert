@@ -55,7 +55,7 @@ KST = timezone(timedelta(hours=9))
 ROOT = Path(__file__).resolve().parent
 DEFAULT_STATE = ROOT / "state" / "rsi_state.json"
 DISCORD_HOSTS = {"discord.com", "discordapp.com", "canary.discord.com", "ptb.discord.com"}
-WEBHOOK_USERNAME = "포천차유리 RSI 알림"
+WEBHOOK_USERNAME = "🙉"
 
 
 # ---------------------------------------------------------------- Yahoo Finance
