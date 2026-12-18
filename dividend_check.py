@@ -26,7 +26,8 @@ ET = timezone(timedelta(hours=-5))
 ROOT = Path(__file__).resolve().parent
 DEFAULT_STATE = ROOT / "state" / "dividend_state.json"
 DISCORD_HOSTS = {"discord.com", "discordapp.com", "canary.discord.com", "ptb.discord.com"}
-WEBHOOK_USERNAME = "🙉"
+WEBHOOK_USERNAME = "🇺🇸"
+WEBHOOK_AVATAR_URL = "https://8pmk8y69yy-design.github.io/Pocheon-car/assets/avatar-us.png"
 
 
 def fetch_json(url):
@@ -121,6 +122,7 @@ def build_payload(hits, usdkrw, today_kst):
     }
     return {
         "username": WEBHOOK_USERNAME,
+        "avatar_url": WEBHOOK_AVATAR_URL,
         "allowed_mentions": {"parse": []},
         "embeds": [embed],
     }

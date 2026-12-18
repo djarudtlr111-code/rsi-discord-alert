@@ -14,7 +14,8 @@ from datetime import datetime, timezone, timedelta
 
 KST = timezone(timedelta(hours=9))
 STATE_PATH = os.path.join("state", "drop_sent.json")
-WEBHOOK_USERNAME = "🙉"
+WEBHOOK_USERNAME = "🇺🇸"
+WEBHOOK_AVATAR_URL = "https://8pmk8y69yy-design.github.io/Pocheon-car/assets/avatar-us.png"
 
 THRESHOLDS = {
     "QQQ": -3.0,
@@ -85,7 +86,11 @@ def save_state(state: dict) -> None:
 
 
 def post_discord(webhook_url: str, content: str) -> None:
-    payload = json.dumps({"username": WEBHOOK_USERNAME, "content": content}).encode("utf-8")
+    payload = json.dumps({
+        "username": WEBHOOK_USERNAME,
+        "avatar_url": WEBHOOK_AVATAR_URL,
+        "content": content,
+    }).encode("utf-8")
     req = urllib.request.Request(
         webhook_url,
         data=payload,
