@@ -2,12 +2,16 @@ name: RSI Discord Alert
 
 on:
   schedule:
+    # 5분마다 확인 (UTC 기준 cron). GitHub Actions 무료 Public 저장소는 사용 시간 무제한 무료.
     - cron: '*/5 * * * *'
+    # 매주 월요일 00:00 UTC = 월요일 09:00 KST.
+    # GitHub은 60일 동안 저장소 활동이 없으면 예약 워크플로를 자동으로 끄기 때문에
+    # .keepalive 파일을 커밋해 계속 켜져 있게 한다.
     - cron: '0 0 * * 1'
   workflow_dispatch:
     inputs:
       test:
-        description: '테스트 메시지 보내기'
+        description: '테스트 메시지 보내기 (현재 5종목 RSI 스냅샷 포함, 알림 기록 변경 없음)'
         required: false
         default: false
         type: boolean
@@ -26,14 +30,17 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
-      - name: Restore RSI state
+
+      - name: Restore RSI state (당일 중복 알림 방지 기록)
         if: ${{ github.event_name != 'workflow_dispatch' || inputs.test != true }}
         uses: actions/cache/restore@v4
         with:
           path: state
           key: rsi-state-${{ github.run_id }}
           restore-keys: |
-            rsi-state-      - name: Check RSI and notify Discord
+            rsi-state-
+
+      - name: Check RSI and notify Discord
         env:
           DISCORD_WEBHOOK_URL: ${{ secrets.DISCORD_WEBHOOK_URL }}
         run: |
@@ -42,13 +49,15 @@ jobs:
           else
             python3 check.py
           fi
+
       - name: Save RSI state
         if: ${{ always() && (github.event_name != 'workflow_dispatch' || inputs.test != true) }}
         uses: actions/cache/save@v4
         with:
           path: state
           key: rsi-state-${{ github.run_id }}
-      - name: Keep repository active
+
+      - name: Keep repository active (매주 월요일 1회)
         if: ${{ github.event_name == 'schedule' && github.event.schedule == '0 0 * * 1' }}
         run: |
           date -u +"%Y-%m-%dT%H:%M:%SZ" > .keepalive
