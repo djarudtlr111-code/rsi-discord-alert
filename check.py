@@ -8,6 +8,7 @@
 
   · 종목: QQQ(나스닥100) · VOO(S&P500) · DIA(다우존스) · SOXX(반도체 ETF) · EWY(한국 지수 ETF)
   · 봉:   60분봉 · 240분봉 · 일봉 · 주봉 · 월봉
+  · 60분봉·240분봉은 프리·애프터마켓 봉 포함 (Yahoo Chart API includePrePost=true)
   · 기준: RSI(14) <= 34.0 (터치 포함)
   · 중복 방지: 한국 날짜(KST) 기준 같은 종목·봉은 하루 1회만 알림
   · 비밀값: DISCORD_WEBHOOK_URL 환경변수(또는 GitHub Repository Secret)에서만 읽는다.
@@ -62,9 +63,14 @@ WEBHOOK_AVATAR_URL = "https://8pmk8y69yy-design.github.io/Pocheon-car/assets/ava
 # ---------------------------------------------------------------- Yahoo Finance
 
 def fetch_closes(symbol, interval, rng, retries=2):
-    """Yahoo Finance 차트 API에서 (타임스탬프, 종가) 목록을 가져온다."""
+    """Yahoo Finance 차트 API에서 (타임스탬프, 종가) 목록을 가져온다.
+
+    includePrePost=true 를 붙여 60분봉에 프리·애프터마켓 봉까지 받는다
+    (240분봉은 이 60분봉을 묶어 계산하므로 함께 반영된다. 일·주·월봉은 영향 없음).
+    """
     qsym = urllib.parse.quote(symbol, safe="")
-    url = f"https://query1.finance.yahoo.com/v8/finance/chart/{qsym}?interval={interval}&range={rng}"
+    url = (f"https://query1.finance.yahoo.com/v8/finance/chart/{qsym}"
+           f"?interval={interval}&range={rng}&includePrePost=true")
     last_err = None
     for attempt in range(retries + 1):
         try:

@@ -16,7 +16,7 @@ Yahoo Finance 차트 데이터와 같은 RSI 계산식을 씁니다.
 | 지표 | RSI(14), Wilder 방식 |
 | 조건 | RSI ≤ 34.0 (터치 포함) |
 | 중복 방지 | 한국 날짜(KST) 기준 같은 종목·봉은 **하루 1회만** 알림. 날짜가 바뀌면 초기화 |
-| 데이터 | Yahoo Finance `https://query1.finance.yahoo.com/v8/finance/chart/{종목}?interval=...&range=...` |
+| 데이터 | Yahoo Finance `https://query1.finance.yahoo.com/v8/finance/chart/{종목}?interval=...&range=...&includePrePost=true` — 60분봉·240분봉은 **프리·애프터마켓 봉 포함** 기준(일·주·월봉은 정규장 종가 그대로) |
 | 주기 | GitHub Actions cron `*/5 * * * *` (UTC 기준 5분 간격) + 수동 실행(`workflow_dispatch`) |
 
 ## 파일
@@ -43,7 +43,7 @@ state/rsi_state.json           실행 중 자동 생성 (Actions cache로 보존
 
 ## 동작 방식
 
-- `check.py`가 5종목 × 5봉 = 25개 RSI를 계산하고, `state/rsi_state.json`의 `alerted_dates`에 없는
+- `check.py`가 5종목 × 5봉 = 25개 RSI를 계산하고(60분봉·240분봉은 프리·애프터마켓 봉 포함), `state/rsi_state.json`의 `alerted_dates`에 없는
   항목 중 RSI ≤ 34.0 이면 한 통의 디스코드 임베드(종목·봉·RSI·현재가)로 알림을 보낸 뒤 기록에 남긴다.
 - 상태 파일은 `actions/cache` (키 `rsi-state-<run_id>`, restore-keys `rsi-state-`)로 실행마다 복원·저장한다.
 - 디스코드 전송에 실패하면 상태를 저장하지 않고 워크플로가 실패(빨간불)로 끝나므로, 다음 실행(5분 뒤)에서 다시 시도한다.
